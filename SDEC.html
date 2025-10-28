@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sistema Integrado de Actividades de Envolvimento Comunitário</title>
+
+<!-- jsPDF + AutoTable (CDN) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+:root{--brand:#0077b6;--muted:#555}
+body{font-family:Calibri, sans-serif;background:#f2f4f8;padding:18px;color:#222}
+h1,h2,h3{text-align:center;margin:6px 0}
+.container{max-width:1200px;margin:0 auto}
+form,table,.card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 0 10px rgba(0,0,0,0.06);margin-bottom:18px}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #e6eef6;padding:8px;text-align:center;font-size:13px}
+th{background:var(--brand);color:#fff}
+label{display:inline-block;margin:6px 8px 0 0}
+select,input{padding:8px;margin:4px;border-radius:6px;border:1px solid #ccd}
+button{background:var(--brand);color:#fff;border:none;padding:9px 12px;border-radius:8px;cursor:pointer}
+button.secondary{background:#555}
+.field-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#loginDiv{max-width:600px;margin:20px auto;text-align:left}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.small{width:130px}
+.right{float:right}
+.footer-note{font-size:12px;color:#666;margin-top:8px;text-align:center}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.filter-row{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:8px}
+.status-draft{color:#d9822b}
+.status-validated{color:#1b9e6a}
+@media print{body *{visibility:hidden} .print-area, .print-area *{visibility:visible} .print-area{position:fixed;left:0;top:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="loginDiv" class="card">
+    <h2>👋 Bem-vindo ao Sistema Integrado de Actividades de Envolvimento Comunitário</h2>
+    <p>Esta plataforma facilita o registo, monitoria e relatório das actividades comunitárias de saúde. Use-a com responsabilidade — a qualidade dos dados melhora as decisões e o apoio às comunidades.</p>
+    <p class="note">📞 Assistência técnica: <b>865987513</b> ou <b>847489295</b> — ✉️ <b>juvenciopedrojose@gmail.com</b></p>
+    <hr />
+    <label>Usuário:</label><input id="loginUser" type="text" placeholder="Usuário" />
+    <label>Senha:</label><input id="loginPass" type="password" placeholder="Senha" />
+    <button onclick="login()">Entrar</button>
+    <p id="loginMsg" style="color:red"></p>
+    <p class="note">Modo servidor: <label style="font-weight:600"><input id="serverModeCheckbox" type="checkbox" onchange="toggleServerMode()"> Enviar/Receber com servidor (Node.js)</label></p>
+  </div>
+
+  <div id="mainDiv" style="display:none">
+    <h1>📊 Sistema Integrado de Actividades de Envolvimento Comunitário</h1>
+
+    <form id="dataForm" class="card" onsubmit="event.preventDefault()">
+      <div class="field-row">
+        <label>Área de Saúde:</label>
+        <select id="area"> <option>Chembá</option><option>Mulima</option><option>Catulene</option><option>3 de Fevereiro</option><option>Cado</option><option>Goe</option><option>Senhabuzua</option><option>Ndango</option><option>Chiramba</option><option>Coreia</option><option>Jequicene</option><option>Quarenta</option></select>
+
+        <label>Tema:</label>
+        <select id="tema"> <option>Malária</option><option>Diarreia</option><option>Cólera</option><option>Paralisia Flácida Aguda</option><option>Sarampo</option><option>Calendário Vacinal</option><option>Importância do Cartão de Saúde</option><option>Covid-19/Mpox</option><option>Tuberculose</option><option>Lepra</option><option>Biossegurança</option><option>Nutrição</option><option>Aleitamento Materno</option><option>Vitamina A / ATS / Drogas</option><option>Planeamento Familiar</option><option>Consulta Pós-Parto</option><option>Consulta Pré-Natal</option><option>Prevenção da Transmissão Vertical</option><option>ITS / HIV-SIDA</option><option>Saneamento do Meio</option><option>Tratamento de Água</option><option>Saúde Sexual e Reprodutiva</option><option>Saúde Ocular</option><option>Saúde Oral</option><option>Higiene Individual e Colectiva</option><option>Direitos e Deveres do Doente</option><option>Outros Temas</option></select>
+
+        <label>Local:</label>
+        <select id="local"><option>US</option><option>ACS</option><option>Rádio</option></select>
+
+        <label>Mês:</label>
+        <select id="mes" class="small"><option>Janeiro</option><option>Fevereiro</option><option>Março</option><option>Abril</option><option>Maio</option><option>Junho</option><option>Julho</option><option>Agosto</option><option>Setembro</option><option>Outubro</option><option>Novembro</option><option>Dezembro</option></select>
+
+        <label>Ano:</label>
+        <input id="ano" class="small" type="number" value="2025" min="2000" max="2100" />
+      </div>
+
+      <div class="field-row">
+        <label>Nº de Palestras:</label><input id="palestras" type="number" min="0" value="0" />
+        <label>Nº de Participantes:</label><input id="participantes" type="number" min="0" value="0" />
+      </div>
+
+      <h3>Outras Actividades</h3>
+      <div class="field-row">
+        <label>Visitas Domiciliares:</label><input id="visitas" type="number" min="0" value="0" />
+        <label>Debates Radiofónicos:</label><input id="debates" type="number" min="0" value="0" />
+        <label>Reuniões com Comités de Saúde:</label><input id="reunioesCS" type="number" min="0" value="0" />
+        <label>Reuniões com Comités de Cogestão:</label><input id="reunioesCC" type="number" min="0" value="0" />
+      </div>
+      <div class="field-row">
+        <label>Cloro (kg):</label><input id="cloro" type="number" min="0" value="0" />
+        <label>Certeza (un.):</label><input id="certeza" type="number" min="0" value="0" />
+        <label>Casas Visitadas:</label><input id="casas" type="number" min="0" value="0" readonly />
+      </div>
+
+      <h3>Indicadores de Envolvimento Comunitário</h3>
+      <div class="field-row">
+        <label>Mercados Visitados:</label><input id="mercados" type="number" min="0" value="0" />
+        <label>Reuniões Comunitárias:</label><input id="reunioesComunitarias" type="number" min="0" value="0" />
+        <label>Famílias c/ Latrinas:</label><input id="familiasComLatrinas" type="number" min="0" value="0" />
+        <label>Famílias s/ Latrinas:</label><input id="familiasSemLatrinas" type="number" min="0" value="0" />
+      </div>
+      <div class="field-row">
+        <label>Escolas Visitadas:</label><input id="escolasVisitadas" type="number" min="0" value="0" />
+        <label>APA's Existentes:</label><input id="apasExistentes" type="number" min="0" value="0" />
+        <label>Membros de Comités:</label><input id="membrosComites" type="number" min="0" value="0" />
+      </div>
+
+      <div class="toolbar">
+        <button type="button" onclick="guardarRascunho()">💾 Guardar (Rascunho)</button>
+        <button type="button" onclick="guardarEValidar()">✅ Guardar e Validar</button>
+        <button type="reset" class="secondary">Limpar</button>
+      </div>
+      <p class="note">Nota: o campo <i>Casas Visitadas</i> é calculado automaticamente como (Famílias c/ Latrinas + Famílias s/ Latrinas).</p>
+    </form>
+
+    <!-- filtros de periodo -->
+    <div class="card">
+      <div class="filter-row">
+        <label>Período:</label>
+        <select id="periodType">
+          <option value="monthly">Mensal</option>
+          <option value="quarterly">Trimestral</option>
+          <option value="semiannual">Semestral</option>
+          <option value="nonannual">Nonanual (9 meses)</option>
+          <option value="annual">Anual</option>
+        </select>
+        <label>Início (Mês):</label>
+        <select id="periodStartMonth" class="small"><option>Janeiro</option><option>Fevereiro</option><option>Março</option><option>Abril</option><option>Maio</option><option>Junho</option><option>Julho</option><option>Agosto</option><option>Setembro</option><option>Outubro</option><option>Novembro</option><option>Dezembro</option></select>
+        <label>Ano:</label>
+        <input id="periodStartYear" class="small" type="number" value="2025" min="2000" max="2100" />
+        <button onclick="aplicarPeriodo()">Aplicar</button>
+        <button onclick="limparFiltro()" class="secondary">Limpar</button>
+      </div>
+    </div>
+
+    <!-- Tabela 1 -->
+    <h2>📋 Temas Abordados por Área de Saúde</h2>
+    <div class="card" id="table1Card">
+      <table id="dadosTabela"><thead><tr><th>Área</th><th>Tema</th><th>Local</th><th>Palestras</th><th>Participantes</th><th>Status</th></tr></thead><tbody></tbody></table>
+      <div class="toolbar">
+        <button onclick="previewPrint('dadosTabela','Temas Abordados por Área de Saúde')">Pré-visualizar Impressão</button>
+        <button onclick="exportTablePDF('dadosTabela','Temas Abordados por Área de Saúde')">Exportar PDF</button>
+        <button onclick="exportTableCSV('dadosTabela','Temas_Abordados')">Exportar CSV</button>
+      </div>
+    </div>
+
+    <!-- Tabela 2 -->
+    <h2>📈 Palestras Realizadas por Área de Saúde (US, ACS versus Participantes)</h2>
+    <div class="card" id="table2Card">
+      <table id="resumoTabela"><thead><tr><th>Área</th><th>US Palestras</th><th>ACS Palestras</th><th>Total Palestras</th><th>US Participantes</th><th>ACS Participantes</th><th>Total Participantes</th><th>Casas Visitadas</th></tr></thead><tbody></tbody></table>
+      <div class="toolbar">
+        <button onclick="previewPrint('resumoTabela','Palestras Realizadas por Área de Saúde')">Pré-visualizar Impressão</button>
+        <button onclick="exportTablePDF('resumoTabela','Palestras_Realizadas_por_Area')">Exportar PDF</button>
+        <button onclick="exportTableCSV('resumoTabela','Palestras_Realizadas')">Exportar CSV</button>
+      </div>
+    </div>
+
+    <!-- Tabela 3 -->
+    <h2>📊 Resumo dos Temas Abordados</h2>
+    <div class="card" id="table3Card">
+      <table id="resumoAreaTabela"><thead><tr><th>Tema</th><th>Total Palestras</th><th>Total Participantes</th></tr></thead><tbody></tbody><tfoot><tr><th>Total Geral</th><th id="totalPalestrasAll">0</th><th id="totalParticipantesAll">0</th></tr></tfoot></table>
+      <div class="toolbar">
+        <button onclick="previewPrint('resumoAreaTabela','Resumo_dos_Temas_Abordados')">Pré-visualizar Impressão</button>
+        <button onclick="exportTablePDF('resumoAreaTabela','Resumo_dos_Temas_Abordados')">Exportar PDF</button>
+        <button onclick="exportTableCSV('resumoAreaTabela','Resumo_Temas')">Exportar CSV</button>
+      </div>
+    </div>
+
+    <!-- Tabela 4 -->
+    <h2>📌 Outras Actividades de Envolvimento Comunitário</h2>
+    <div class="card" id="table4Card">
+      <table id="resumoAtividades"><thead><tr><th>Área</th><th>Visitas</th><th>Debates</th><th>Reuniões CS</th><th>Reuniões CC</th><th>Cloro (kg)</th><th>Certeza</th><th>Casas Visitadas</th><th>Mercados</th><th>Reuniões Comunitárias</th><th>Famílias c/ Latrinas</th><th>Famílias s/ Latrinas</th><th>Escolas</th><th>APA's</th><th>Membros de Comités</th></tr></thead><tbody></tbody></table>
+      <div class="toolbar">
+        <button onclick="previewPrint('resumoAtividades','Outras_Actividades')">Pré-visualizar Impressão</button>
+        <button onclick="exportTablePDF('resumoAtividades','Outras_Actividades')">Exportar PDF</button>
+        <button onclick="exportTableCSV('resumoAtividades','Outras_Actividades')">Exportar CSV</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-bottom:60px">
+      <button onclick="exportAllPDF()">Exportar Todas em PDF (único ficheiro)</button>
+      <button onclick="downloadJSON()">Exportar JSON</button>
+      <input type="file" id="importFile" accept="application/json"><button onclick="importJSON()">Importar JSON</button>
+    </div>
+
+    <p class="footer-note">Elaborado por: <b>Juvêncio Pedro José</b> - Técnico de Medicina Preventiva</p>
+  </div>
+</div>
+
+<script>
+// --- Configurações locais ---
+const STORAGE_KEY = 'sistema_integrado_atividades_local_v2';
+let dados = []; // array de objetos { ... , status: 'rascunho'|'validado', user, createdAt }
+let currentUser = '';
+let SERVER_MODE = false; // se true tenta enviar/recuperar ao servidor local
+const API_BASE = '/api'; // endpoint base (servidor Node.js)
+
+// helpers
+const monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+function monthIndex(name){return monthNames.indexOf(name);} 
+function isoFromMonthYear(mName, y){const m = monthIndex(mName); return new Date(y, m, 1).toISOString();}
+function addMonths(iso, n){const d=new Date(iso);d.setMonth(d.getMonth()+n);return d.toISOString();}
+
+// carregar do localStorage
+function loadFromStorage(){try{const raw=localStorage.getItem(STORAGE_KEY);dados=raw?JSON.parse(raw):[]}catch(e){console.warn(e);dados=[]}} 
+loadFromStorage();
+
+function saveToStorage(){localStorage.setItem(STORAGE_KEY,JSON.stringify(dados));}
+
+// toggle server mode
+function toggleServerMode(){SERVER_MODE = document.getElementById('serverModeCheckbox').checked; if(SERVER_MODE) fetchDataFromServer();}
+
+// login simples (mantive as credenciais locais para modo offline)
+function login(){const u=document.getElementById('loginUser').value||'';const p=document.getElementById('loginPass').value||'';if(u==='Juvencio95' && p==='Juvencio123'){currentUser=u;document.getElementById('loginDiv').style.display='none';document.getElementById('mainDiv').style.display='block';renderAll();}else{document.getElementById('loginMsg').innerText='Usuário ou senha incorretos'}}
+
+// cálculo automático de casas visitadas
+function calcularCasas(){const a=Number(document.getElementById('familiasComLatrinas').value||0);const b=Number(document.getElementById('familiasSemLatrinas').value||0);document.getElementById('casas').value = a + b;}
+['familiasComLatrinas','familiasSemLatrinas'].forEach(id=>{const el=document.getElementById(id);if(el) el.addEventListener('input', calcularCasas)});
+
+// guardar rascunho
+async function guardarRascunho(){const entry = coletarFormulario();entry.status='rascunho';entry.user=currentUser || 'anon';entry.savedAt=new Date().toISOString();dados.push(entry);saveToStorage();renderAll();
+  if(SERVER_MODE) await sendEntryToServer(entry);
+  alert('Rascunho guardado.');document.getElementById('dataForm').reset();}
+
+async function guardarEValidar(){const entry = coletarFormulario();entry.status='validado';entry.user=currentUser || 'anon';entry.validatedAt=new Date().toISOString();dados.push(entry);saveToStorage();renderAll();
+  if(SERVER_MODE) await sendEntryToServer(entry);
+  alert('Dados guardados e validados.');document.getElementById('dataForm').reset();}
+
+function coletarFormulario(){const entry={area:document.getElementById('area').value,tema:document.getElementById('tema').value,local:document.getElementById('local').value,palestras:Number(document.getElementById('palestras').value||0),participantes:Number(document.getElementById('participantes').value||0),mes:document.getElementById('mes').value,ano:Number(document.getElementById('ano').value||new Date().getFullYear()),visitas:Number(document.getElementById('visitas').value||0),debates:Number(document.getElementById('debates').value||0),reunioesCS:Number(document.getElementById('reunioesCS').value||0),reunioesCC:Number(document.getElementById('reunioesCC').value||0),cloro:Number(document.getElementById('cloro').value||0),certeza:Number(document.getElementById('certeza').value||0),casas:Number(document.getElementById('casas').value||0),mercados:Number(document.getElementById('mercados').value||0),reunioesComunitarias:Number(document.getElementById('reunioesComunitarias').value||0),familiasComLatrinas:Number(document.getElementById('familiasComLatrinas').value||0),familiasSemLatrinas:Number(document.getElementById('familiasSemLatrinas').value||0),escolasVisitadas:Number(document.getElementById('escolasVisitadas').value||0),apasExistentes:Number(document.getElementById('apasExistentes').value||0),membrosComites:Number(document.getElementById('membrosComites').value||0),createdAt:new Date().toISOString()};return entry}
+
+// renderização das tabelas com opcional filtro
+let currentFilter = null; // {fromISO,toISO}
+function aplicarPeriodo(){const type=document.getElementById('periodType').value;const startMonth=document.getElementById('periodStartMonth').value;const startYear=Number(document.getElementById('periodStartYear').value||new Date().getFullYear());const fromISO = isoFromMonthYear(startMonth,startYear);let months=1;if(type==='monthly')months=1;else if(type==='quarterly')months=3;else if(type==='semiannual')months=6;else if(type==='nonannual')months=9;else if(type==='annual')months=12;const toISO = addMonths(fromISO, months);currentFilter={from:fromISO,to:toISO};renderAll();}
+function limparFiltro(){currentFilter=null;renderAll();}
+
+function filterByPeriod(arr){if(!currentFilter) return arr;return arr.filter(d=>{const t=new Date(d.createdAt).toISOString();return t>=currentFilter.from && t<currentFilter.to});}
+
+// função para calcular somatórios e renderizar
+function renderAll(){loadFromStorage();const visible = filterByPeriod(dados);
+  // tabela 1
+  const tb1 = document.querySelector('#dadosTabela tbody');tb1.innerHTML='';visible.forEach((d,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${d.area}</td><td>${d.tema}</td><td>${d.local}</td><td>${d.palestras}</td><td>${d.participantes}</td><td>${d.status==='validado'?'<span class="status-validated">Validado</span>':'<span class="status-draft">Rascunho</span>'}</td>`;tb1.appendChild(tr)});
+
+  // tabela 2: resumo por area e local
+  const resumoAreaLocal={};visible.forEach(d=>{if(!resumoAreaLocal[d.area]) resumoAreaLocal[d.area]={US:{palestras:0,participantes:0},ACS:{palestras:0,participantes:0},totalPalestras:0,totalParticipantes:0,casas:0};const b=resumoAreaLocal[d.area];if(d.local==='US'||d.local==='ACS'){b[d.local].palestras += d.palestras;b[d.local].participantes += d.participantes;}b.totalPalestras += d.palestras;b.totalParticipantes += d.participantes;b.casas += (d.familiasComLatrinas||0) + (d.familiasSemLatrinas||0);});
+  const tb2=document.querySelector('#resumoTabela tbody');tb2.innerHTML='';Object.entries(resumoAreaLocal).forEach(([area,v])=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${area}</td><td>${v.US.palestras}</td><td>${v.ACS.palestras}</td><td>${v.totalPalestras}</td><td>${v.US.participantes}</td><td>${v.ACS.participantes}</td><td>${v.totalParticipantes}</td><td>${v.casas}</td>`;tb2.appendChild(tr)});
+
+  // tabela 3: resumo por tema
+  const resumoTema={};visible.forEach(d=>{if(!resumoTema[d.tema]) resumoTema[d.tema]={palestras:0,participantes:0};resumoTema[d.tema].palestras+=d.palestras;resumoTema[d.tema].participantes+=d.participantes;});const tb3=document.querySelector('#resumoAreaTabela tbody');tb3.innerHTML='';Object.entries(resumoTema).forEach(([t,v])=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${t}</td><td>${v.palestras}</td><td>${v.participantes}</td>`;tb3.appendChild(tr)});document.getElementById('totalPalestrasAll').innerText=Object.values(resumoTema).reduce((s,x)=>s+x.palestras,0);document.getElementById('totalParticipantesAll').innerText=Object.values(resumoTema).reduce((s,x)=>s+x.participantes,0);
+
+  // tabela 4: outras atividades
+  const resumoAtividades={};visible.forEach(d=>{if(!resumoAtividades[d.area]) resumoAtividades[d.area]={visitas:0,debates:0,reunioesCS:0,reunioesCC:0,cloro:0,certeza:0,casas:0,mercados:0,reunioesComunitarias:0,familiasComLatrinas:0,familiasSemLatrinas:0,escolasVisitadas:0,apasExistentes:0,membrosComites:0};const r=resumoAtividades[d.area];r.visitas+=d.visitas;r.debates+=d.debates;r.reunioesCS+=d.reunioesCS;r.reunioesCC+=d.reunioesCC;r.cloro+=d.cloro;r.certeza+=d.certeza;r.casas+=d.casas;r.mercados+=d.mercados;r.reunioesComunitarias+=d.reunioesComunitarias;r.familiasComLatrinas+=d.familiasComLatrinas;r.familiasSemLatrinas+=d.familiasSemLatrinas;r.escolasVisitadas+=d.escolasVisitadas;r.apasExistentes+=d.apasExistentes;r.membrosComites+=d.membrosComites;});
+  const tb4=document.querySelector('#resumoAtividades tbody');tb4.innerHTML='';Object.entries(resumoAtividades).forEach(([a,v])=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${a}</td><td>${v.visitas}</td><td>${v.debates}</td><td>${v.reunioesCS}</td><td>${v.reunioesCC}</td><td>${v.cloro}</td><td>${v.certeza}</td><td>${v.casas}</td><td>${v.mercados}</td><td>${v.reunioesComunitarias}</td><td>${v.familiasComLatrinas}</td><td>${v.familiasSemLatrinas}</td><td>${v.escolasVisitadas}</td><td>${v.apasExistentes}</td><td>${v.membrosComites}</td>`;tb4.appendChild(tr)});
+}
+
+// exportar: CSV genérico
+function exportTableCSV(tableId,filename){const headers=[...document.querySelectorAll('#'+tableId+' thead th')].map(h=>h.innerText);let csv=headers.join(',')+"\n";document.querySelectorAll('#'+tableId+' tbody tr').forEach(tr=>{const cols=[...tr.children].map(td=>`"${td.innerText.replace(/"/g,'""')}"`).join(',');csv+=cols+"\n"});const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=(filename||tableId)+'.csv';link.click();}
+
+// exportar PDF por tabela (simples) - mantém compatibilidade
+async function exportTablePDF(tableId, title){const { jsPDF } = window.jspdf;const doc=new jsPDF('landscape','pt','a4');doc.setFontSize(14);doc.text(title,40,40);doc.setFontSize(10);let y=70;const rows=document.querySelectorAll('#'+tableId+' tbody tr');rows.forEach((tr,i)=>{const row=[...tr.children].map(td=>td.innerText).join(' | ');doc.text(row,40,y);y+=14;if(y>520){doc.addPage();y=40}});y=560;doc.setFontSize(9);doc.text('Elaborado por: Juvêncio Pedro José - Técnico de Medicina Preventiva',40,y);doc.text('Data: '+new Date().toLocaleString(),400,y);doc.save(title.replace(/\s/g,'_')+'.pdf');}
+
+// exportar todas as tabelas em um único PDF profissional usando autotable
+async function exportAllPDF(){const { jsPDF } = window.jspdf;const doc = new jsPDF('landscape','pt','a4');
+  // título
+  doc.setFontSize(16);
+  doc.text('Relatório Integrado de Actividades de Envolvimento Comunitário', 40, 40);
+  doc.setFontSize(10);
+  doc.text('Elaborado por: Juvêncio Pedro José — Data: ' + new Date().toLocaleString(), 40, 58);
+
+  // helper para converter tabela DOM em columns/rows para autotable
+  function tableToAuto(tableSelector){
+    const ths = [...document.querySelectorAll(tableSelector + ' thead th')].map(n=>n.innerText);
+    const rows = [...document.querySelectorAll(tableSelector + ' tbody tr')].map(tr=>[...tr.children].map(td=>td.innerText));
+    return { head: [ths], body: rows };
+  }
+
+  const marginTop = 70;
+  let cursorY = marginTop;
+
+  // Tabela 1
+  const t1 = tableToAuto('#dadosTabela');
+  if(t1.body.length){
+    doc.autoTable({head: t1.head, body: t1.body, startY: cursorY, theme: 'grid', headStyles:{fillColor:[0,119,182]}, styles:{fontSize:9}});
+    cursorY = doc.lastAutoTable.finalY + 12;
+  }
+
+  // Tabela 2
+  const t2 = tableToAuto('#resumoTabela');
+  if(t2.body.length){
+    if(cursorY + 120 > 520){doc.addPage(); cursorY = 40}
+    doc.autoTable({head: t2.head, body: t2.body, startY: cursorY, theme: 'grid', headStyles:{fillColor:[0,119,182]}, styles:{fontSize:9}});
+    cursorY = doc.lastAutoTable.finalY + 12;
+  }
+
+  // Tabela 3
+  const t3 = tableToAuto('#resumoAreaTabela');
+  if(t3.body.length){
+    if(cursorY + 120 > 520){doc.addPage(); cursorY = 40}
+    doc.autoTable({head: t3.head, body: t3.body, startY: cursorY, theme: 'grid', headStyles:{fillColor:[0,119,182]}, styles:{fontSize:9}});
+    cursorY = doc.lastAutoTable.finalY + 12;
+  }
+
+  // Tabela 4
+  const t4 = tableToAuto('#resumoAtividades');
+  if(t4.body.length){
+    if(cursorY + 120 > 520){doc.addPage(); cursorY = 40}
+    doc.autoTable({head: t4.head, body: t4.body, startY: cursorY, theme: 'grid', headStyles:{fillColor:[0,119,182]}, styles:{fontSize:9}});
+    cursorY = doc.lastAutoTable.finalY + 12;
+  }
+
+  // rodapé
+  doc.setFontSize(9);
+  const pages = doc.getNumberOfPages();
+  for(let i=1;i<=pages;i++){doc.setPage(i);doc.text(`Página ${i} de ${pages}`, 520, 580);}
+
+  const fileName = `Relatorio_Integrado_${(new Date()).toISOString().slice(0,10)}.pdf`;
+  doc.save(fileName);
+}
+
+// pré-visualização de impressão em nova janela (paisagem)
+function previewPrint(tableId, title){
+  const table = document.getElementById(tableId).outerHTML;
+  const w = window.open('','_blank');
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:Calibri, Arial; padding:12px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #444;padding:6px;text-align:center}th{background:#0077b6;color:#fff}@media print{@page{size:landscape}}</style></head><body><h3>${title}</h3>${table}<div style="margin-top:12px;font-size:12px;color:#333">Elaborado por: Juvêncio Pedro José - Técnico de Medicina Preventiva<br/>Data: ${new Date().toLocaleString()}</div><div style="margin-top:16px"><button onclick="window.print()">Imprimir</button></div></body></html>`;
+  w.document.write(html);
+  w.document.close();
+}
+
+// JSON export/import
+function downloadJSON(){const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='dados_sistema.json';link.click();}
+function importJSON(){const f=document.getElementById('importFile').files[0];if(!f)return alert('Escolha um ficheiro JSON');const reader=new FileReader();reader.onload=function(e){try{const arr=JSON.parse(e.target.result);if(!Array.isArray(arr))return alert('Formato inválido');dados = dados.concat(arr);saveToStorage();renderAll();alert('Importação concluída')}catch(err){alert('Erro: '+err.message)}};reader.readAsText(f)}
+
+// --- integração simples com servidor Node.js (opcional) ---
+async function sendEntryToServer(entry){
+  try{
+    const res = await fetch(API_BASE + '/entry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry)});
+    if(!res.ok) console.warn('Erro ao enviar ao servidor:',res.statusText);
+  }catch(err){console.warn('Falha no envio ao servidor:',err.message)}
+}
+
+async function fetchDataFromServer(){
+  try{
+    const res = await fetch(API_BASE + '/data');
+    if(res.ok){const serverData = await res.json();if(Array.isArray(serverData)){dados = serverData; saveToStorage(); renderAll();}}
+  }catch(err){console.warn('Não foi possível contactar o servidor:',err.message)}
+}
+
+// aplicar listenes para salvar automático
+window.addEventListener('beforeunload', ()=>{saveToStorage()});
+
+// inicializar render
+renderAll();
+</script>
+</body>
+</html>
+
